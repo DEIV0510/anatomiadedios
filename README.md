@@ -57,5 +57,6 @@ Para otro dominio, define `NEXT_PUBLIC_SITE_URL` al compilar (canonical, Open Gr
 ### Publicar un cambio en Hostinger
 
 1. `npm run build` → genera `out/` con `.htaccess` (dominio canónico, caché, 404) y `_next/static/.htaccess`.
-2. Subir el CONTENIDO de `out/` a `public_html` (hPanel → Sitios web → anatomiadedios.com → Archivos),
+2. `python scripts/zip_out.py out anatomia-web.zip` (rutas con `/`; no usar Compress-Archive).
+3. Subir el CONTENIDO de `out/` a `public_html` (hPanel → Sitios web → anatomiadedios.com → Archivos),
    reemplazando lo anterior. Un push a GitHub no cambia el dominio.
