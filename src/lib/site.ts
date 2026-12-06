@@ -1,7 +1,7 @@
 import { libro } from '@/data/libro'
 
-/** Dominio público. Configúralo en Vercel/hosting con NEXT_PUBLIC_SITE_URL. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://anatomiadedios.vercel.app').replace(/\/$/, '')
+/** Dominio público (en Hostinger). Otro dominio: NEXT_PUBLIC_SITE_URL al compilar. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://anatomiadedios.com').replace(/\/$/, '')
 
 /** En desarrollo se muestran los marcadores de datos pendientes */
 export const IS_DEV = process.env.NODE_ENV === 'development'

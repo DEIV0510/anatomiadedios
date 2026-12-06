@@ -51,5 +51,11 @@ El checkout acepta cualquier pasarela con link (Wompi, Mercado Pago, Hotmart, Sh
 
 ## Dominio
 
-Define `NEXT_PUBLIC_SITE_URL` con el dominio real (canonical, Open Graph, sitemap y datos estructurados).
-Por defecto: `https://anatomiadedios.vercel.app`.
+El sitio vive en **https://anatomiadedios.com**, en Hostinger (sitio PHP/HTML del plan Premium), sin Vercel.
+Para otro dominio, define `NEXT_PUBLIC_SITE_URL` al compilar (canonical, Open Graph, sitemap y datos estructurados).
+
+### Publicar un cambio en Hostinger
+
+1. `npm run build` → genera `out/` con `.htaccess` (dominio canónico, caché, 404) y `_next/static/.htaccess`.
+2. Subir el CONTENIDO de `out/` a `public_html` (hPanel → Sitios web → anatomiadedios.com → Archivos),
+   reemplazando lo anterior. Un push a GitHub no cambia el dominio.

@@ -1,0 +1,47 @@
+# ANATOMÍA DE DIOS — sitio estático (Next export) en Hostinger (LiteSpeed/Apache).
+# Hace lo mismo que vercel.json: dominio canónico, caché por tipo de archivo y 404 propia.
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Dominio canónico: https://anatomiadedios.com (sin www). Deja pasar la validación del certificado.
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTP_HOST} ^www\.anatomiadedios\.com$ [NC]
+  RewriteRule ^(.*)$ https://anatomiadedios.com/$1 [R=301,L]
+
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^(.*)$ https://anatomiadedios.com/$1 [R=301,L]
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType image/avif .avif
+  AddType image/webp .webp
+  AddType video/mp4 .mp4
+  AddType font/woff2 .woff2
+  AddType application/manifest+json .webmanifest
+  AddType image/svg+xml .svg
+  AddCharset utf-8 .html .txt .xml .webmanifest
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+
+  # Página y datos de navegación: siempre la versión nueva tras cada publicación
+  <FilesMatch "\.(html|txt|xml|webmanifest)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+
+  # Fotos, video e íconos (mismo valor que tenía vercel.json para /media)
+  <FilesMatch "\.(avif|webp|jpe?g|png|svg|ico|mp4)$">
+    Header set Cache-Control "public, max-age=604800, stale-while-revalidate=2592000"
+  </FilesMatch>
+</IfModule>

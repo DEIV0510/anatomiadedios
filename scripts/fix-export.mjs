@@ -39,4 +39,19 @@ function walk(dir) {
 if (fs.existsSync(OUT)) {
   walk(OUT)
   console.log(moved ? `fix-export: ${moved} archivos de prefetch normalizados` : 'fix-export: nada que corregir')
+
+  // Hostinger: los archivos de _next/static llevan huella en el nombre -> caché de un año.
+  const estaticos = path.join(OUT, '_next', 'static')
+  if (fs.existsSync(estaticos)) {
+    fs.writeFileSync(
+      path.join(estaticos, '.htaccess'),
+      [
+        '# Archivos con huella en el nombre: se guardan un año.',
+        '<IfModule mod_headers.c>',
+        '  Header set Cache-Control "public, max-age=31536000, immutable"',
+        '</IfModule>',
+        '',
+      ].join('\n'),
+    )
+  }
 }
