@@ -30,7 +30,7 @@ export function Pagos() {
               </h2>
               {vacio && <Pendiente dato="métodos de pago aceptados" className="mt-5" />}
             </div>
-            <ul className={`grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4 lg:col-span-7 ${vacio ? 'opacity-50' : ''}`}>
+            <ul className={`grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 lg:col-span-7 ${vacio ? 'opacity-50' : ''}`}>
               {lista.map((m, i) => {
                 const Icono = ICONO[m.tipo]
                 return (

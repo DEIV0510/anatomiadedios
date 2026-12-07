@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { Check, X } from 'lucide-react'
 import { confianza, ediciones, libro } from '@/data/libro'
-import { vaPorWhatsApp } from '@/lib/checkout'
+import { porWompi, vaPorWhatsApp } from '@/lib/checkout'
 import { precio } from '@/lib/format'
 import { media } from '@/lib/media'
 import { pedido, usePedido } from '@/lib/pedido'
@@ -61,6 +61,7 @@ export function CompraRapida() {
   const unitario = precio(edicion?.precio)
   const total = edicion?.precio != null ? precio(edicion.precio * (esMentoria ? 1 : cantidad)) : null
   const porWhatsApp = edicion ? vaPorWhatsApp(edicion) : false
+  const enWompi = edicion ? porWompi(edicion) : false
 
   return (
     <dialog
@@ -176,10 +177,16 @@ export function CompraRapida() {
 
           <div className="mt-auto">
             <BotonCheckout estado={estado} motivo={motivo} whatsapp={porWhatsApp} onClick={() => edicion && ir(edicion, esMentoria ? 1 : cantidad)}>
-              {esMentoria ? 'Comprar por WhatsApp' : 'Ir al checkout'}
+              {esMentoria ? 'Comprar por WhatsApp' : enWompi ? 'Ir a pagar' : 'Ir al checkout'}
             </BotonCheckout>
             <p className="mt-4 text-center font-mono text-[0.66rem] tracking-[0.16em] text-dim uppercase">
-              {esMentoria ? 'Se abre WhatsApp con tu mensaje listo' : porWhatsApp ? 'Tu pedido llega armado por WhatsApp' : 'Te llevamos directo al pago'}
+              {esMentoria
+                ? 'Se abre WhatsApp con tu mensaje listo'
+                : enWompi
+                  ? 'Pagas en Wompi: tarjeta, PSE, Nequi y más'
+                  : porWhatsApp
+                    ? 'Tu pedido llega armado por WhatsApp'
+                    : 'Te llevamos directo al pago'}
             </p>
             {!esMentoria && (
               <div className="mt-3 flex justify-center">

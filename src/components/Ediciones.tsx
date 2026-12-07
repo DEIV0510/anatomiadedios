@@ -2,7 +2,7 @@
 
 import { Check, MessageCircle } from 'lucide-react'
 import { confianza, dimensiones, ediciones, type Edicion } from '@/data/libro'
-import { vaPorWhatsApp } from '@/lib/checkout'
+import { porWompi, vaPorWhatsApp } from '@/lib/checkout'
 import { precio } from '@/lib/format'
 import { media } from '@/lib/media'
 import { pedido, usePedido } from '@/lib/pedido'
@@ -204,6 +204,8 @@ function Tarjeta({ e, i, varias, activa, cantidad }: { e: Edicion; i: number; va
             </p>
           ) : confianza.compra ? (
             <p className="hud text-mist">{confianza.compra}</p>
+          ) : porWompi(e) ? (
+            <p className="hud text-mist">Pagas en Wompi: tarjeta, PSE, Nequi y más</p>
           ) : (
             <Pendiente dato="texto de confianza (envío, pago…)" />
           )}

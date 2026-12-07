@@ -36,7 +36,7 @@ ErrorDocument 404 /404.html
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 
   # Página y datos de navegación: siempre la versión nueva tras cada publicación
-  <FilesMatch "\.(html|txt|xml|webmanifest)$">
+  <FilesMatch "\.(html|txt|xml|json|webmanifest)$">
     Header set Cache-Control "public, max-age=0, must-revalidate"
   </FilesMatch>
 

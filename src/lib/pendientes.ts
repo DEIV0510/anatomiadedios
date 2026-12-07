@@ -10,13 +10,16 @@ import {
   redes,
   seguridadPago,
   testimonios,
+  wompi,
 } from '@/data/libro'
 
 /** Datos que faltan en src/data/libro.ts (se listan en el panel de desarrollo) */
 export function pendientes(): { dato: string; donde: string }[] {
   const p: { dato: string; donde: string }[] = []
-  if (!checkout.url && !checkout.whatsapp && !ediciones.some((e) => e.tipo === 'libro' && e.checkoutUrl))
+  if (!wompi.llavePublica && !checkout.url && !checkout.whatsapp && !ediciones.some((e) => e.tipo === 'libro' && e.checkoutUrl))
     p.push({ dato: 'Link de pago o WhatsApp de ventas del libro', donde: 'checkout.url / checkout.whatsapp' })
+  if (wompi.llavePublica && wompi.pedirDireccion == null)
+    p.push({ dato: '¿Libro físico? (Wompi pide la dirección de envío)', donde: 'wompi.pedirDireccion' })
   ediciones.forEach((e) => {
     if (e.whatsapp && !e.whatsapp.numero && !checkout.whatsapp && !contacto.whatsapp)
       p.push({ dato: `WhatsApp que recibe «${e.nombre}»`, donde: `ediciones[${e.id}].whatsapp.numero` })

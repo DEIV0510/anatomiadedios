@@ -18,6 +18,11 @@ const ERRORES: Record<MotivoError, { titulo: string; texto: string; dev: string 
     texto: 'Las solicitudes por WhatsApp no están disponibles en este momento.',
     dev: 'Configura el número en src/data/libro.ts → ediciones → mentoria → whatsapp.numero',
   },
+  pasarela: {
+    titulo: 'Error 503 · Pasarela de pago no disponible',
+    texto: 'No pudimos conectar con Wompi. Intenta de nuevo en unos minutos.',
+    dev: 'En desarrollo no hay PHP: /api/wompi.php solo responde en Hostinger. Diagnóstico: /api/wompi.php?diagnostico',
+  },
 }
 
 /** Botón que va al checkout + sus estados (cargando, WhatsApp abierto, error) */

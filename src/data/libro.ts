@@ -222,11 +222,26 @@ export const ediciones: Edicion[] = [
  *              {cantidad} y {edicion}, p. ej. 'https://tu-tienda.com/cart/123:{cantidad}'
  *   whatsapp:  número con indicativo, solo dígitos (ej. '573001234567'): el pedido llega
  *              armado por WhatsApp.
- * Si una edición tiene `checkoutUrl`, ese link manda sobre estos.
+ * Si una edición tiene `checkoutUrl`, ese link manda sobre estos. Wompi (abajo) manda sobre todos.
  */
 export const checkout = {
   url: null as string | null,
   whatsapp: null as string | null,
+}
+
+/**
+ * [cliente] Wompi · Checkout Web del comercio «anatomiadedios» (Elkin F. Gomez Medina).
+ * El total y la referencia viajan solos: public/api/wompi.php calcula el importe con el precio
+ * de aquí (nunca con lo que mande el navegador), lo firma y lleva al cliente a Wompi; al volver,
+ * /pago consulta a Wompi el estado real. Atiende las ediciones tipo «libro» CON precio; la
+ * mentoría sigue por WhatsApp.
+ * La llave pública NO es secreta. El secreto de integridad vive SOLO en el servidor
+ * (Hostinger: wompi-secreto.txt, fuera de public_html) y nunca en este repositorio.
+ */
+export const wompi = {
+  llavePublica: 'pub_prod_1kIZIO98phJU89bIvUz4GQJRDeETrIWF' as string | null,
+  /** PENDIENTE: true si el libro es físico (Wompi le pide al cliente la dirección de envío) */
+  pedirDireccion: null as boolean | null,
 }
 
 /** PENDIENTE: textos de confianza bajo los botones (envío, garantía, pago…) */
@@ -234,11 +249,24 @@ export const confianza = {
   compra: null as string | null,
 }
 
-/** PENDIENTE: métodos de pago aceptados. tipo = tarjeta | banco | billetera | efectivo | otro */
-export const metodosPago: { nombre: string; tipo: 'tarjeta' | 'banco' | 'billetera' | 'efectivo' | 'otro' }[] = []
+/**
+ * [wompi] Métodos activos en el comercio de Wompi (consultados en su API el 2026-12-07).
+ * tipo = tarjeta | banco | billetera | efectivo | otro
+ */
+export const metodosPago: { nombre: string; tipo: 'tarjeta' | 'banco' | 'billetera' | 'efectivo' | 'otro' }[] = [
+  { nombre: 'Tarjeta crédito y débito', tipo: 'tarjeta' },
+  { nombre: 'PSE', tipo: 'banco' },
+  { nombre: 'Nequi', tipo: 'billetera' },
+  { nombre: 'Daviplata', tipo: 'billetera' },
+  { nombre: 'Botón Bancolombia', tipo: 'banco' },
+  { nombre: 'QR Bancolombia', tipo: 'banco' },
+]
 
-/** PENDIENTE: detalle de seguridad del pago tal como lo indique la pasarela (no inventar sellos) */
-export const seguridadPago = null as string | null
+/** [wompi] Detalle de seguridad: el pago se hace en la página de Wompi, no en esta */
+export const seguridadPago =
+  'El pago se procesa en la página de Wompi: los datos de tu tarjeta o cuenta no pasan por esta web.' as
+    | string
+    | null
 
 /** PENDIENTE: cómo llega el pedido (envío, tiempos, cobertura o descarga digital) */
 export const envio = null as string | null

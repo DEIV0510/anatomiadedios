@@ -43,3 +43,6 @@ next-env.d.ts
 # material de trabajo local
 /.scratch/
 /.playwright-mcp/
+
+# Secreto de Wompi: vive solo en el servidor
+wompi-secreto*

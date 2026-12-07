@@ -1,0 +1,15 @@
+# API de pago (Wompi). Las funciones comunes (_wompi.php) no se sirven nunca.
+<FilesMatch "^_">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-store, max-age=0"
+  Header set X-Robots-Tag "noindex"
+</IfModule>

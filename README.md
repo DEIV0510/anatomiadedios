@@ -60,3 +60,19 @@ Para otro dominio, define `NEXT_PUBLIC_SITE_URL` al compilar (canonical, Open Gr
 2. `python scripts/zip_out.py out anatomia-web.zip` (rutas con `/`; no usar Compress-Archive).
 3. Subir el CONTENIDO de `out/` a `public_html` (hPanel → Sitios web → anatomiadedios.com → Archivos),
    reemplazando lo anterior. Un push a GitHub no cambia el dominio.
+
+## Pagos con Wompi (Checkout Web)
+
+Comercio «anatomiadedios» (llave pública en `src/data/libro.ts` → `wompi`). Flujo:
+
+1. «Ir a pagar» manda solo `{edicion, cantidad}` a `public/api/wompi.php` (PHP en Hostinger).
+2. El PHP toma el precio de `api/catalogo.json` (sale del build, desde `libro.ts`), arma la referencia
+   `AD-LIBRO-2U-AAMMDD-XXXXXXXXXX`, firma `SHA256(referencia + centavos + COP + secreto)` y devuelve la URL de Wompi.
+3. Wompi cobra el valor exacto y vuelve a `/pago/?id=…`; `api/wompi-estado.php` le pregunta a Wompi el estado
+   real y compara el importe con el catálogo.
+
+- **Secreto de integridad:** SOLO en Hostinger, en `wompi-secreto.txt` junto a `public_html` (no dentro). Nunca en el repo.
+- **Diagnóstico:** `https://anatomiadedios.com/api/wompi.php?diagnostico` (no muestra el secreto).
+- **Sin precio no se cobra:** el botón de Wompi se activa solo en las ediciones tipo «libro» con `precio`.
+- Pruebas: `php scripts/prueba-wompi.php` (firma contra el ejemplo de la documentación de Wompi).
+
