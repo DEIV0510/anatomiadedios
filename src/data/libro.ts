@@ -181,7 +181,8 @@ export const ediciones: Edicion[] = [
     nombre: 'ANATOMÍA DE DIOS',
     descripcion: 'El libro de Elkin Ferney Gomez Medina.',
     formato: null,
-    precio: null,
+    /** [cliente] 2026-12-09 */
+    precio: 100000,
     precioAntes: null,
     incluye: [],
     ficha: [],
