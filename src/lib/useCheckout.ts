@@ -3,24 +3,43 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Edicion } from '@/data/libro'
 import { destinoCheckout, type MotivoError } from '@/lib/checkout'
+import type { CampoEnvio, DatosEnvio } from '@/lib/envio'
 
 export type EstadoCheckout = 'listo' | 'cargando' | 'error' | 'whatsapp'
 
-/** Pide al servidor la URL firmada de Wompi. Solo viajan edición y cantidad: el total lo pone el servidor. */
-async function urlWompi(endpoint: string, edicion: Edicion, cantidad: number): Promise<string> {
+/** Datos de envío + autorización + campo trampa (lo llenan solo los bots) */
+export type Cliente = DatosEnvio & { acepta: boolean; web: string }
+
+class ErrorPago extends Error {
+  constructor(
+    readonly motivo: MotivoError,
+    readonly campos: CampoEnvio[] = [],
+  ) {
+    super(motivo)
+  }
+}
+
+/**
+ * Pide al servidor la URL firmada de Wompi. Viajan edición, cantidad y datos de envío: el total
+ * lo pone el servidor con su catálogo, y el servidor vuelve a validar los datos.
+ */
+async function urlWompi(endpoint: string, edicion: Edicion, cantidad: number, cliente?: Cliente): Promise<string> {
   const ctrl = new AbortController()
   const corte = setTimeout(() => ctrl.abort(), 15000)
   try {
     const r = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ edicion: edicion.id, cantidad }),
+      body: JSON.stringify({ edicion: edicion.id, cantidad, ...(cliente ? { cliente } : {}) }),
       signal: ctrl.signal,
       cache: 'no-store',
     })
-    const j = (await r.json().catch(() => null)) as { url?: unknown } | null
+    const j = (await r.json().catch(() => null)) as { url?: unknown; error?: unknown; campos?: unknown } | null
+    if (r.status === 429) throw new ErrorPago('limite')
+    if (r.status === 400 && j?.error === 'datos')
+      throw new ErrorPago('datos', Array.isArray(j.campos) ? (j.campos.filter((c) => typeof c === 'string') as CampoEnvio[]) : [])
     const url = typeof j?.url === 'string' ? j.url : ''
-    if (!r.ok || !url.startsWith('https://checkout.wompi.co/')) throw new Error('wompi')
+    if (!r.ok || !url.startsWith('https://checkout.wompi.co/')) throw new ErrorPago('pasarela')
     return url
   } finally {
     clearTimeout(corte)
@@ -35,6 +54,8 @@ async function urlWompi(endpoint: string, edicion: Edicion, cantidad: number): P
 export function useCheckout() {
   const [estado, setEstado] = useState<EstadoCheckout>('listo')
   const [motivo, setMotivo] = useState<MotivoError>('sin-configurar')
+  /** Campos que el servidor rechazó (normalmente vacío: el formulario ya valida lo mismo) */
+  const [camposConError, setCamposConError] = useState<CampoEnvio[]>([])
 
   // Al volver con «atrás» desde el checkout (bfcache) el botón no se queda cargando
   useEffect(() => {
@@ -43,7 +64,8 @@ export function useCheckout() {
     return () => window.removeEventListener('pageshow', onShow)
   }, [])
 
-  const ir = useCallback((edicion: Edicion, cantidad: number) => {
+  const ir = useCallback((edicion: Edicion, cantidad: number, cliente?: Cliente) => {
+    setCamposConError([])
     const destino = destinoCheckout(edicion, cantidad)
     if (!destino.ok) {
       setMotivo(destino.motivo)
@@ -52,10 +74,12 @@ export function useCheckout() {
     }
     if (destino.canal === 'wompi') {
       setEstado('cargando')
-      urlWompi(destino.href, edicion, cantidad)
+      urlWompi(destino.href, edicion, cantidad, cliente)
         .then((url) => window.location.assign(url))
-        .catch(() => {
-          setMotivo('pasarela')
+        .catch((e: unknown) => {
+          const err = e instanceof ErrorPago ? e : new ErrorPago('pasarela')
+          setMotivo(err.motivo)
+          setCamposConError(err.campos)
           setEstado('error')
         })
       return
@@ -75,6 +99,9 @@ export function useCheckout() {
     window.location.assign(destino.href)
   }, [])
 
-  const reiniciar = useCallback(() => setEstado('listo'), [])
-  return { estado, motivo, ir, reiniciar }
+  const reiniciar = useCallback(() => {
+    setEstado('listo')
+    setCamposConError([])
+  }, [])
+  return { estado, motivo, camposConError, ir, reiniciar }
 }

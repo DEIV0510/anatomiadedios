@@ -65,14 +65,43 @@ Para otro dominio, define `NEXT_PUBLIC_SITE_URL` al compilar (canonical, Open Gr
 
 Comercio «anatomiadedios» (llave pública en `src/data/libro.ts` → `wompi`). Flujo:
 
-1. «Ir a pagar» manda solo `{edicion, cantidad}` a `public/api/wompi.php` (PHP en Hostinger).
-2. El PHP toma el precio de `api/catalogo.json` (sale del build, desde `libro.ts`), arma la referencia
-   `AD-LIBRO-2U-AAMMDD-XXXXXXXXXX`, firma `SHA256(referencia + centavos + COP + secreto)` y devuelve la URL de Wompi.
+1. Panel de compra en 2 pasos: pedido (cantidad) → **datos de envío** (nombre, documento, celular, correo,
+   departamento, ciudad, dirección, autorización de datos). Reglas en `src/lib/envio.ts`; el servidor valida lo mismo.
+2. «Ir a pagar» manda `{edicion, cantidad, cliente}` a `public/api/wompi.php` (PHP en Hostinger). El PHP toma el
+   precio de `api/catalogo.json` (sale del build, desde `libro.ts`), guarda el pedido, arma la referencia
+   `AD-LIBRO-2U-AAMMDD-XXXXXXXXXX`, firma `SHA256(referencia + centavos + COP + secreto)` y devuelve la URL de Wompi
+   con los datos del cliente y la dirección de envío ya llenos.
 3. Wompi cobra el valor exacto y vuelve a `/pago/?id=…`; `api/wompi-estado.php` le pregunta a Wompi el estado
-   real y compara el importe con el catálogo.
+   real, compara el importe con el del pedido y deja el pedido al día.
+4. `api/wompi-eventos.php` recibe los avisos de Wompi (aunque el cliente cierre la pestaña). Nunca confía en el
+   aviso: le pregunta a la API de Wompi el estado real de la transacción.
+
+### Pedidos (para despachar)
+
+En Hostinger, junto a `public_html` (fuera de la web): carpeta `pedidos/`.
+
+- `PEDIDOS-PAGADOS.csv` — la lista para enviar: solo pagos aprobados, con nombre, documento, celular, correo y dirección.
+  Se abre en Excel (descargar desde el Administrador de archivos).
+- `todos-los-pedidos.csv` — todos los intentos con su estado (sin pagar, en proceso, rechazado…).
+- `AD-….json` — un archivo por pedido. Los que no se pagan se borran solos a los 30 días.
+- Aviso por correo de cada pago aprobado: al poner `contacto.email` en `libro.ts` (usa `mail()` de Hostinger).
+
+### Configuración en Wompi y Hostinger
 
 - **Secreto de integridad:** SOLO en Hostinger, en `wompi-secreto.txt` junto a `public_html` (no dentro). Nunca en el repo.
-- **Diagnóstico:** `https://anatomiadedios.com/api/wompi.php?diagnostico` (no muestra el secreto).
+- **URL de eventos** (comercios.wompi.co → Desarrolladores): `https://anatomiadedios.com/api/wompi-eventos.php`.
+  Opcional: pegar también el **secreto de eventos** (`prod_events_…`) en otra línea de `wompi-secreto.txt` para
+  verificar la firma de cada aviso.
+- **Diagnóstico:** `https://anatomiadedios.com/api/wompi.php?diagnostico` (no muestra secretos).
 - **Sin precio no se cobra:** el botón de Wompi se activa solo en las ediciones tipo «libro» con `precio`.
-- Pruebas: `php scripts/prueba-wompi.php` (firma contra el ejemplo de la documentación de Wompi).
+
+### Seguridad
+
+- El precio lo pone el servidor; los datos se validan en el navegador y otra vez en el servidor.
+- `wompi.php` solo acepta JSON de esta misma web (Origin), cuerpos de hasta 8 KB y 20 intentos cada 10 minutos
+  por IP (400 por hora en total). Campo trampa contra bots.
+- Cabeceras (`public/.htaccess`): HSTS, CSP (sin marcos, formularios solo a esta web), `X-Frame-Options: DENY`.
+  Cada página lleva además una CSP de scripts por huella sha256 (`scripts/fix-export.mjs`).
+- Política de datos y compras: `/politicas/` (Ley 1581 de 2012 y Ley 1480 de 2011).
+- Pruebas: `php scripts/prueba-wompi.php` (firma contra la documentación de Wompi, avisos, datos, pedidos, CSV).
 

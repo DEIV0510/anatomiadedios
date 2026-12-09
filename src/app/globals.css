@@ -126,6 +126,83 @@
     color: var(--color-dim);
   }
 
+  /* Campos del formulario de envío: rectos, oscuros y con foco neón */
+  .campo-etiqueta {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.4;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-mist);
+  }
+  .campo {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--color-line-2);
+    border-radius: 0;
+    background: color-mix(in oklab, var(--color-deep) 70%, var(--color-void));
+    color: var(--color-bone);
+    /* 16 px: iOS no hace zoom al enfocar */
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.4;
+    transition:
+      border-color 0.2s var(--ease-out),
+      box-shadow 0.2s var(--ease-out);
+  }
+  .campo::placeholder {
+    color: var(--color-dim);
+    opacity: 1;
+  }
+  .campo:hover {
+    border-color: color-mix(in oklab, var(--color-mist) 45%, var(--color-line-2));
+  }
+  .campo:focus-visible {
+    outline: none;
+    border-color: var(--color-neon);
+    box-shadow:
+      0 0 0 1px var(--color-neon),
+      var(--glow);
+  }
+  .campo[aria-invalid='true'] {
+    border-color: var(--color-alert);
+  }
+  .campo[aria-invalid='true']:focus-visible {
+    box-shadow: 0 0 0 1px var(--color-alert);
+  }
+  select.campo {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a8b5ad' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.8rem center;
+    background-size: 1rem;
+    cursor: pointer;
+  }
+  select.campo option {
+    background: var(--color-deep);
+    color: var(--color-bone);
+  }
+  /* Autocompletar de Chrome: sin el fondo claro que rompe la interfaz oscura */
+  .campo:-webkit-autofill,
+  .campo:-webkit-autofill:hover,
+  .campo:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-bone);
+    caret-color: var(--color-bone);
+    box-shadow: 0 0 0 1000px var(--color-deep) inset;
+    transition: background-color 9999s;
+  }
+  .campo:-webkit-autofill:focus-visible {
+    box-shadow:
+      0 0 0 1000px var(--color-deep) inset,
+      0 0 0 1px var(--color-neon);
+  }
+
   .title-section {
     font-family: var(--font-display);
     font-weight: 700;

@@ -18,6 +18,16 @@ const ERRORES: Record<MotivoError, { titulo: string; texto: string; dev: string 
     texto: 'Las solicitudes por WhatsApp no están disponibles en este momento.',
     dev: 'Configura el número en src/data/libro.ts → ediciones → mentoria → whatsapp.numero',
   },
+  datos: {
+    titulo: 'Revisa tus datos',
+    texto: 'Algún dato de envío no es válido. Corrige los campos marcados e intenta de nuevo.',
+    dev: 'El servidor rechazó un campo: las reglas están en src/lib/envio.ts y public/api/_pedidos.php',
+  },
+  limite: {
+    titulo: 'Demasiados intentos',
+    texto: 'Hiciste varios intentos seguidos. Espera unos minutos y vuelve a intentarlo.',
+    dev: 'Límite por IP de public/api/_pedidos.php (pedidos_limite)',
+  },
   pasarela: {
     titulo: 'Error 503 · Pasarela de pago no disponible',
     texto: 'No pudimos conectar con Wompi. Intenta de nuevo en unos minutos.',
@@ -33,10 +43,13 @@ export function BotonCheckout({
   children = 'Comprar',
   whatsapp = false,
   className = '',
+  form,
 }: {
   estado: EstadoCheckout
   motivo?: MotivoError
-  onClick: () => void
+  /** Sin onClick y con form: el botón envía ese formulario (type="submit") */
+  onClick?: () => void
+  form?: string
   children?: React.ReactNode
   /** Rótulo e icono de «abre WhatsApp» */
   whatsapp?: boolean
@@ -46,7 +59,7 @@ export function BotonCheckout({
   const error = ERRORES[motivo]
   return (
     <div className={className}>
-      <button type="button" onClick={onClick} disabled={cargando} aria-busy={cargando} className="btn-neon btn-xl w-full">
+      <button type={form ? 'submit' : 'button'} form={form} onClick={onClick} disabled={cargando} aria-busy={cargando} className="btn-neon btn-xl w-full">
         <Trace />
         {cargando ? (
           <>

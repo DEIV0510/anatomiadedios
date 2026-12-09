@@ -17,7 +17,7 @@ export function Footer() {
     { label: 'Ediciones', href: `#${anclas.ediciones}` },
     { label: 'FAQ', href: `#${anclas.faq}` },
     ...(contactoHref ? [{ label: 'Contacto', href: contactoHref, externo: true }] : []),
-    ...(politicasUrl ? [{ label: 'Políticas', href: politicasUrl, externo: true }] : []),
+    ...(politicasUrl ? [{ label: 'Políticas', href: politicasUrl, externo: /^https?:/.test(politicasUrl) }] : []),
   ]
   const year = new Date().getFullYear()
 

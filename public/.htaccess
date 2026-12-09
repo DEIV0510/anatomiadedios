@@ -29,11 +29,24 @@ ErrorDocument 404 /404.html
   AddCharset utf-8 .html .txt .xml .webmanifest
 </IfModule>
 
+# Archivos que nunca deben servirse (respaldos, configuraciones, ocultos)
+<FilesMatch "(^\.|\.(bak|old|orig|sql|log|ini|sh|zip|tar|gz|7z|env|php~)$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+
 <IfModule mod_headers.c>
+  # Solo HTTPS durante un año (el navegador ya no intenta http://)
+  Header always set Strict-Transport-Security "max-age=31536000"
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set X-Frame-Options "SAMEORIGIN"
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set X-Frame-Options "DENY"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  # Política de contenido: todo sale de este dominio; nadie puede meter la web en un marco
+  # (clickjacking) ni mandar formularios a otro sitio. Los scripts en línea quedan además
+  # limitados por huella en la meta de cada página (scripts/fix-export.mjs).
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'; upgrade-insecure-requests"
 
   # Página y datos de navegación: siempre la versión nueva tras cada publicación
   <FilesMatch "\.(html|txt|xml|json|webmanifest)$">

@@ -2,7 +2,7 @@
 
 import { Check, MessageCircle } from 'lucide-react'
 import { confianza, dimensiones, ediciones, type Edicion } from '@/data/libro'
-import { porWompi, vaPorWhatsApp } from '@/lib/checkout'
+import { pideEnvio, porWompi, vaPorWhatsApp } from '@/lib/checkout'
 import { precio } from '@/lib/format'
 import { media } from '@/lib/media'
 import { pedido, usePedido } from '@/lib/pedido'
@@ -190,7 +190,9 @@ function Tarjeta({ e, i, varias, activa, cantidad }: { e: Edicion; i: number; va
           whatsapp={porWhatsApp}
           onClick={() => {
             pedido.elegir(e.id)
-            ir(e, libroFisico ? cantidad : 1)
+            // Libro físico por Wompi: primero los datos de envío (en el panel de compra)
+            if (pideEnvio(e)) pedido.abrir(e.id, 'envio')
+            else ir(e, libroFisico ? cantidad : 1)
           }}
           className="mt-8"
         >

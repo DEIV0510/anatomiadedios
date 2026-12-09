@@ -14,6 +14,8 @@ type Pago = {
   cantidad: number
   metodo: string | null
   coincide: boolean
+  /** Solo ciudad y departamento (la dirección nunca sale del servidor) */
+  envio: { ciudad: string; departamento: string } | null
 }
 
 type Vista =
@@ -144,7 +146,8 @@ function Contenido({ vista, reintentar }: { vista: Vista; reintentar: () => void
     return (
       <>
         <Encabezado icono={<CheckCircle2 className="size-7 text-neon" strokeWidth={1.5} />} titulo="Pago aprobado">
-          Gracias por tu compra de <span className="text-bone">{libro.tituloTexto}</span>. Guarda tu referencia: identifica tu compra.
+          Gracias por tu compra de <span className="text-bone">{libro.tituloTexto}</span>.{' '}
+          {pago.envio ? 'Con los datos que registraste preparamos el envío. ' : ''}Guarda tu referencia: identifica tu compra.
         </Encabezado>
         {detalle}
         {envio && <p className="mt-6 text-mist">{envio}</p>}
@@ -217,6 +220,7 @@ function Detalle({ pago }: { pago: Pago }) {
     ...(pago.edicion ? [['Compra', `${pago.edicion} × ${pago.cantidad}`]] : []),
     ['Total', precio(pago.total) ?? '—'],
     ...(pago.metodo ? [['Medio', METODOS[pago.metodo] ?? pago.metodo]] : []),
+    ...(pago.envio ? [['Envío a', [pago.envio.ciudad, pago.envio.departamento].filter(Boolean).join(', ')]] : []),
   ]
   return (
     <dl className="mt-7 grid gap-px border border-line bg-line">

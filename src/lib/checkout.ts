@@ -1,7 +1,7 @@
 import { checkout, contacto, ediciones, libro, wompi, type Edicion } from '@/data/libro'
 import { precio } from '@/lib/format'
 
-export type MotivoError = 'sin-configurar' | 'sin-whatsapp' | 'pasarela'
+export type MotivoError = 'sin-configurar' | 'sin-whatsapp' | 'pasarela' | 'datos' | 'limite'
 
 export type Checkout = { ok: true; href: string; canal: 'url' | 'whatsapp' | 'wompi' } | { ok: false; motivo: MotivoError }
 
@@ -16,6 +16,9 @@ const wa = (numero: string, texto: string) => `https://wa.me/${numero.replace(/\
 
 /** ¿Esta edición se paga en Wompi? (libro con precio y llave pública configurada) */
 export const porWompi = (e: Edicion) => e.tipo === 'libro' && !e.whatsapp && e.precio != null && e.precio > 0 && Boolean(wompi.llavePublica)
+
+/** ¿Antes de pagar se piden los datos de envío? (libro físico por Wompi) */
+export const pideEnvio = (e: Edicion) => porWompi(e) && wompi.pedirDireccion === true
 
 /** Mensaje ya escrito de una edición con WhatsApp propio (la mentoría) */
 export function mensajeWhatsApp(edicion: Edicion): string {

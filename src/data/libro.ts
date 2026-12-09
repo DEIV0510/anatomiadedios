@@ -240,8 +240,12 @@ export const checkout = {
  */
 export const wompi = {
   llavePublica: 'pub_prod_1kIZIO98phJU89bIvUz4GQJRDeETrIWF' as string | null,
-  /** PENDIENTE: true si el libro es físico (Wompi le pide al cliente la dirección de envío) */
-  pedirDireccion: null as boolean | null,
+  /**
+   * [cliente] Libro físico con envío: antes de pagar el cliente llena sus datos de envío
+   * (nombre, documento, celular, correo, dirección). Se guardan en el servidor con el pedido
+   * y viajan a Wompi para que el pago quede ligado a la compra.
+   */
+  pedirDireccion: true as boolean | null,
 }
 
 /** PENDIENTE: textos de confianza bajo los botones (envío, garantía, pago…) */
@@ -289,5 +293,15 @@ export const contacto = {
 /** URLs completas. Solo se muestran las que tengan valor. */
 export const redes: { nombre: 'Instagram' | 'Facebook' | 'TikTok' | 'YouTube' | 'X'; url: string }[] = []
 
-/** URL de la página de políticas (términos, privacidad, devoluciones). */
-export const politicasUrl = null as string | null
+/** Página de políticas (datos personales, pagos, retracto). Propia: /politicas/ */
+export const politicasUrl = '/politicas/' as string | null
+
+/**
+ * Responsable del tratamiento de datos (Ley 1581 de 2012). El nombre sale de la portada y del
+ * comercio de Wompi; ciudad y canales de contacto: PENDIENTE (se muestran cuando existan).
+ */
+export const responsable = {
+  nombre: 'Elkin Ferney Gomez Medina',
+  /** PENDIENTE: ciudad de domicilio */
+  ciudad: null as string | null,
+}

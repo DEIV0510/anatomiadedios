@@ -6,6 +6,7 @@
 // `__next.producto.$d$slug.__PAGE__.txt`, recibe 404 y la navegación pierde el prefetch.
 // Este paso aplana esas carpetas al nombre con puntos. En Linux (Vercel) no hay nada que
 // corregir y el script no hace cambios.
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -54,4 +55,27 @@ if (fs.existsSync(OUT)) {
       ].join('\n'),
     )
   }
+
+  // Seguridad: cada página solo ejecuta los scripts del sitio y SUS scripts en línea, por huella
+  // (sha256). Un script inyectado (XSS) no corre. La política general (marcos, formularios,
+  // orígenes) va en public/.htaccess; esta meta solo restringe los scripts de cada página.
+  let paginas = 0
+  for (const rel of filesIn(OUT).filter((f) => f.endsWith('.html'))) {
+    const ruta = path.join(OUT, rel)
+    let html = fs.readFileSync(ruta, 'utf8').replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '')
+    const huellas = new Set()
+    for (const m of html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)) {
+      const attrs = m[1] ?? ''
+      if (/\ssrc=/.test(attrs) || !m[2]) continue
+      const tipo = /\stype="([^"]*)"/.exec(attrs)?.[1]
+      if (tipo && tipo !== 'text/javascript' && tipo !== 'module') continue // JSON-LD y datos: no se ejecutan
+      huellas.add(`'sha256-${crypto.createHash('sha256').update(m[2], 'utf8').digest('base64')}'`)
+    }
+    const meta = `<meta http-equiv="Content-Security-Policy" content="script-src 'self' ${[...huellas].join(' ')}; script-src-attr 'none'"/>`
+    const ancla = '<meta charSet="utf-8"/>'
+    html = html.includes(ancla) ? html.replace(ancla, ancla + meta) : html.replace('<head>', '<head>' + meta)
+    fs.writeFileSync(ruta, html)
+    paginas++
+  }
+  console.log(`fix-export: política de scripts por huella en ${paginas} páginas`)
 }

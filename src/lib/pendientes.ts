@@ -8,6 +8,7 @@ import {
   metodosPago,
   politicasUrl,
   redes,
+  responsable,
   seguridadPago,
   testimonios,
   wompi,
@@ -19,7 +20,10 @@ export function pendientes(): { dato: string; donde: string }[] {
   if (!wompi.llavePublica && !checkout.url && !checkout.whatsapp && !ediciones.some((e) => e.tipo === 'libro' && e.checkoutUrl))
     p.push({ dato: 'Link de pago o WhatsApp de ventas del libro', donde: 'checkout.url / checkout.whatsapp' })
   if (wompi.llavePublica && wompi.pedirDireccion == null)
-    p.push({ dato: '¿Libro físico? (Wompi pide la dirección de envío)', donde: 'wompi.pedirDireccion' })
+    p.push({ dato: '¿Libro físico? (pedir datos de envío antes de pagar)', donde: 'wompi.pedirDireccion' })
+  if (wompi.llavePublica && !contacto.email)
+    p.push({ dato: 'Correo que recibe el aviso de cada pedido pagado', donde: 'contacto.email' })
+  if (politicasUrl && !responsable.ciudad) p.push({ dato: 'Ciudad del responsable de los datos (políticas)', donde: 'responsable.ciudad' })
   ediciones.forEach((e) => {
     if (e.whatsapp && !e.whatsapp.numero && !checkout.whatsapp && !contacto.whatsapp)
       p.push({ dato: `WhatsApp que recibe «${e.nombre}»`, donde: `ediciones[${e.id}].whatsapp.numero` })
