@@ -170,7 +170,7 @@ comprobar('Pedido guarda la autorización', ($p['autorizacion']['acepto'] ?? fal
 comprobar('El pedido no guarda la IP', !str_contains((string) json_encode($p), '127.0.0.1'));
 comprobar('Carpeta de pedidos protegida (.htaccess)', is_file(AD_RAIZ_PRIVADA . '/pedidos/.htaccess'));
 $csvTodos = (string) file_get_contents(AD_RAIZ_PRIVADA . '/pedidos/todos-los-pedidos.csv');
-comprobar('CSV con BOM, «;» y el pedido', str_starts_with($csvTodos, "\xEF\xBB\xBF") && str_contains($csvTodos, $ref) && str_contains($csvTodos, ';"Sin pagar";'));
+comprobar('CSV con BOM, «;» y el pedido', str_starts_with($csvTodos, "\xEF\xBB\xBF") && str_contains($csvTodos, $ref) && str_contains($csvTodos, ';"Sin confirmar";'));
 $csvPagados = (string) file_get_contents(AD_RAIZ_PRIVADA . '/pedidos/PEDIDOS-PAGADOS.csv');
 comprobar('Sin pagar no aparece en PEDIDOS-PAGADOS', !str_contains($csvPagados, $ref));
 

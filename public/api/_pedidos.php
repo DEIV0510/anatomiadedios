@@ -18,7 +18,9 @@ require_once __DIR__ . '/_wompi.php';
 const PEDIDOS_DIAS_SIN_PAGO = 30;
 
 const PEDIDOS_ESTADOS = [
-    'CREADO' => 'Sin pagar',
+    // Se fue a Wompi y aún no hay respuesta: si el cliente pagó y no volvió a la web, el pago
+    // aparece en el panel de Wompi con esta misma referencia
+    'CREADO' => 'Sin confirmar',
     'PENDING' => 'Pago en proceso',
     'APPROVED' => 'PAGADO',
     'DECLINED' => 'Rechazado',

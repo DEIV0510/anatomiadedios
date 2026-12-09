@@ -82,16 +82,19 @@ En Hostinger, junto a `public_html` (fuera de la web): carpeta `pedidos/`.
 
 - `PEDIDOS-PAGADOS.csv` — la lista para enviar: solo pagos aprobados, con nombre, documento, celular, correo y dirección.
   Se abre en Excel (descargar desde el Administrador de archivos).
-- `todos-los-pedidos.csv` — todos los intentos con su estado (sin pagar, en proceso, rechazado…).
-- `AD-….json` — un archivo por pedido. Los que no se pagan se borran solos a los 30 días.
+- `todos-los-pedidos.csv` — todos los intentos con su estado (sin confirmar, en proceso, pagado, rechazado…).
+  «Sin confirmar» = el cliente fue a Wompi y no volvió a la web. Si en el panel de Wompi hay un pago aprobado con
+  esa referencia, los datos de envío están en esa fila (y también en el detalle de la transacción en Wompi).
+- `AD-….json` — un archivo por pedido. Los que no se confirman como pagados se borran solos a los 30 días.
 - Aviso por correo de cada pago aprobado: al poner `contacto.email` en `libro.ts` (usa `mail()` de Hostinger).
 
 ### Configuración en Wompi y Hostinger
 
 - **Secreto de integridad:** SOLO en Hostinger, en `wompi-secreto.txt` junto a `public_html` (no dentro). Nunca en el repo.
-- **URL de eventos** (comercios.wompi.co → Desarrolladores): `https://anatomiadedios.com/api/wompi-eventos.php`.
-  Opcional: pegar también el **secreto de eventos** (`prod_events_…`) en otra línea de `wompi-secreto.txt` para
-  verificar la firma de cada aviso.
+- **URL de eventos (opcional, sin configurar a propósito):** funciona sin ella; el pedido se confirma cuando el
+  cliente vuelve a `/pago/`. Si algún día se quiere que se confirme aunque cierre la pestaña: comercios.wompi.co →
+  Desarrolladores → `https://anatomiadedios.com/api/wompi-eventos.php` (ya está publicada y probada). Opcional
+  además: el **secreto de eventos** (`prod_events_…`) en otra línea de `wompi-secreto.txt`.
 - **Diagnóstico:** `https://anatomiadedios.com/api/wompi.php?diagnostico` (no muestra secretos).
 - **Sin precio no se cobra:** el botón de Wompi se activa solo en las ediciones tipo «libro» con `precio`.
 
