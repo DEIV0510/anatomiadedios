@@ -209,8 +209,8 @@ export const ediciones: Edicion[] = [
     imagen: 'mentoria',
     checkoutUrl: null,
     whatsapp: {
-      /** PENDIENTE: número de WhatsApp que recibe las solicitudes de mentoría */
-      numero: null,
+      /** [cliente] 2026-12-10: WhatsApp Business de las mentorías (+57 301 4470850) */
+      numero: '573014470850',
       mensaje:
         'Hola, Elkin. Quiero adquirir la *Mentoría personalizada* de ANATOMÍA DE DIOS: el acompañamiento personalizado con dos transmisiones entre el autor y yo.{precio} ¿Cuáles son los siguientes pasos?',
     },
